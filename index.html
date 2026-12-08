@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#071522">
+  <title>NITRO RUSH | نیترو راش</title>
+  <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="game">
+    <div id="stage"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon">N</span>
+        <div>
+          <strong>NITRO RUSH</strong>
+          <small>مسابقه خیابانی</small>
+        </div>
+      </div>
+      <div class="top-tag">WORLD TOUR</div>
+    </header>
+
+    <section id="homeScreen" class="screen">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> فصل جدید مسابقات آغاز شد</div>
+        <h1>فراتر از<br><span>سرعت</span></h1>
+        <p>جاده منتظر توست. آماده‌ای رکوردها را جابه‌جا کنی؟</p>
+
+        <div class="hero-stats">
+          <div><strong>3D</strong><small>دنیای سه‌بعدی</small></div>
+          <div><strong>∞</strong><small>مسیر بی‌پایان</small></div>
+          <div><strong>MAX</strong><small>سرعت هیجان</small></div>
+        </div>
+
+        <button id="startBtn" class="primary-btn">
+          <span>شروع مسابقه</span><b>←</b>
+        </button>
+        <div class="best-line">بهترین رکورد: <strong id="menuBest">۰</strong></div>
+      </div>
+
+      <div class="hero-bottom">
+        <span>DRIVE YOUR LEGEND</span>
+        <span>01 / NITRO RUSH</span>
+      </div>
+    </section>
+
+    <section id="gameHud" class="hidden">
+      <div class="hud-top">
+        <div class="hud-card">
+          <small>امتیاز</small>
+          <strong id="score">۰</strong>
+        </div>
+        <div class="hud-card coin-card">
+          <small>سکه</small>
+          <strong id="coins">۰</strong>
+        </div>
+        <button id="pauseBtn" class="pause-btn" aria-label="توقف">Ⅱ</button>
+      </div>
+
+      <div class="speed-panel">
+        <div class="speed-number"><strong id="speed">۰</strong><small>KM/H</small></div>
+        <div class="speed-track"><span id="speedBar"></span></div>
+      </div>
+    </section>
+
+    <div id="controls" class="hidden">
+      <!-- فلش راست در گوشه پایین چپ -->
+      <button class="control" id="rightBtn" aria-label="حرکت به راست">➜</button>
+      <!-- فلش چپ در گوشه پایین راست -->
+      <button class="control" id="leftBtn" aria-label="حرکت به چپ">➜</button>
+    </div>
+
+    <section id="pauseScreen" class="modal hidden">
+      <div class="modal-box">
+        <div class="modal-kicker">RACE PAUSED</div>
+        <h2>مسابقه متوقف شد</h2>
+        <p>هر وقت آماده بودی ادامه بده.</p>
+        <button id="resumeBtn" class="primary-btn">ادامه مسابقه</button>
+        <button id="pauseHomeBtn" class="secondary-btn">بازگشت به منو</button>
+      </div>
+    </section>
+
+    <section id="overScreen" class="modal hidden">
+      <div class="modal-box">
+        <div class="modal-kicker">RACE FINISHED</div>
+        <h2>پایان مسابقه</h2>
+        <div class="result-score"><strong id="finalScore">۰</strong><small>امتیاز نهایی</small></div>
+        <p>رکوردت را بهتر کن و دوباره به جاده برگرد.</p>
+        <button id="retryBtn" class="primary-btn">مسابقه دوباره</button>
+        <button id="overHomeBtn" class="secondary-btn">بازگشت به منو</button>
+      </div>
+    </section>
+
+    <div id="loading" class="loading">
+      <div class="loader"></div>
+      <span>در حال آماده‌سازی جاده...</span>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
