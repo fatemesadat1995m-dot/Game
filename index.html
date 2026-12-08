@@ -1,0 +1,698 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>نیترو راش | مسابقه جهانی</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050916;color:white;font-family:Vazirmatn,Tahoma,sans-serif;overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+#game{position:fixed;inset:0;z-index:0}
+canvas{display:block}
+#shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.1),rgba(2,7,18,.86)),linear-gradient(0deg,rgba(2,7,18,.65),transparent 60%)}
+
+.screen{position:fixed;inset:0;z-index:3}
+#menu{display:flex;align-items:center;background:linear-gradient(90deg,rgba(2,7,18,.12),rgba(2,7,18,.8))}
+.menu{width:min(440px,88vw);margin-right:7%;position:relative;z-index:2}
+.tag{color:#00eaff;font-size:11px;margin-bottom:12px;letter-spacing:2px}
+.logo{font-size:clamp(42px,8vw,76px);font-weight:900;line-height:1.15;text-shadow:0 0 25px #008cff}
+.logo span{color:#00eaff}
+.sub{font-size:12px;color:#b1c9da;margin:12px 0 25px}
+.buttons{display:flex;flex-direction:column;gap:10px;max-width:290px}
+.btn{padding:14px;border:1px solid #00cce8;background:#071b30e8;color:white;font-size:13px;border-radius:8px;transition:.2s}
+.btn:active{transform:scale(.97)}
+.btn.main{background:linear-gradient(100deg,#00d9ee,#087cff);color:#00101a;font-weight:900;border:0;font-size:16px;box-shadow:0 0 25px #008cff55}
+.btn:disabled{opacity:.55}
+.stats{display:flex;gap:25px;margin-top:24px;color:#9bb4c6;font-size:11px}
+.stats strong{display:block;color:#00eaff;font-size:18px;margin-top:5px}
+#hero{position:absolute;bottom:9%;left:5%;text-align:left;direction:rtl}
+#hero small{color:#00eaff}
+#hero h2{font-size:24px;margin-top:8px}
+#hero p{font-size:10px;color:#a9c5d8;margin-top:7px}
+#brandTop{position:absolute;top:20px;left:20px;font-size:11px;color:#00eaff}
+#soundBtn{position:absolute;top:15px;right:15px;z-index:5;border:1px solid #00eaff;background:#071b30;color:white;padding:9px 13px;border-radius:7px;font-size:12px}
+
+.panel{display:none;position:fixed;inset:0;z-index:8;align-items:center;justify-content:center;background:#020817ed;padding:15px}
+.card{width:min(520px,94vw);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#10263b,#071321);border:1px solid #00d9ee;padding:23px;border-radius:13px;box-shadow:0 0 35px #00bfff22}
+.card h2{color:#00eaff;margin-bottom:9px;font-size:22px}
+.card p{color:#a7bfd0;font-size:12px;margin-bottom:18px;line-height:2}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.option{padding:14px 5px;background:#0b1c2d;border:1px solid #35516b;color:white;border-radius:8px;font-size:11px}
+.option.selected{border-color:#00eaff;background:#06344a}
+.dot{display:block;width:28px;height:28px;border-radius:50%;margin:0 auto 9px;border:2px solid white}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{flex:1}
+
+#hud{display:none;position:fixed;z-index:4;top:12px;left:12px;right:12px;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.hudgroup{display:flex;gap:6px}
+.hudbox{background:#061628dd;border:1px solid #00cce8;padding:8px 10px;border-radius:7px;min-width:65px;text-align:center}
+.hudbox small{display:block;color:#00eaff;font-size:9px;margin-bottom:5px}
+.hudbox strong{font-size:14px}
+#pauseBtn{pointer-events:auto;background:#09253a;color:white;border:1px solid #00eaff;padding:10px 14px;border-radius:7px}
+
+#controls{display:none;position:fixed;inset:0;z-index:5;pointer-events:none}
+.control{position:absolute;bottom:18px;width:72px;height:72px;border-radius:50%;border:2px solid #00eaff;background:#041d32dd;color:white;font-size:30px;pointer-events:auto;touch-action:none;user-select:none}
+#left{left:12px}
+#right{right:12px}
+.control.active{background:#008ba9;transform:scale(.94)}
+#speed{display:none;position:fixed;z-index:4;bottom:20px;left:50%;transform:translateX(-50%);font-size:12px;text-align:center;text-shadow:0 0 8px #00eaff;pointer-events:none}
+#speed strong{color:#00eaff;font-size:19px}
+
+.overlay{display:none;position:fixed;inset:0;z-index:10;align-items:center;justify-content:center;background:#020817ed;text-align:center;padding:15px}
+.overlay .card{text-align:center}
+.overlay h2{color:#00eaff;font-size:25px;margin-bottom:15px}
+.overlay button{width:100%;margin-top:10px}
+#loading{position:fixed;bottom:12px;right:12px;z-index:2;color:#8ab9ce;font-size:10px;display:none}
+
+@media(max-width:600px){
+ .menu{margin-right:6%;width:85vw}
+ .logo{font-size:46px}
+ .sub{font-size:10px;margin:9px 0 19px}
+ .buttons{max-width:235px;gap:8px}
+ .btn{padding:13px;font-size:12px}
+ .btn.main{font-size:15px}
+ .stats{margin-top:17px}
+ #hero{bottom:7%;left:4%}
+ #hero h2{font-size:18px}
+ .control{width:66px;height:66px;bottom:14px}
+ #left{left:10px}
+ #right{right:10px}
+}
+</style>
+</head>
+
+<body>
+<div id="game"></div>
+<div id="shade"></div>
+
+<button id="soundBtn">🔊 صدا: روشن</button>
+
+<div id="menu" class="screen">
+ <div id="brandTop">نیترو راش | مسابقه جهانی</div>
+ <div class="menu">
+  <div class="tag">فصل اول | شهر نئون</div>
+  <div class="logo">نیترو<br><span>راش</span></div>
+  <div class="sub">سرعت را آزاد کن و قهرمان مسابقه شو!</div>
+  <div class="buttons">
+   <button class="btn main" id="start">▶ شروع مسابقه</button>
+   <button class="btn" id="garage">🚘 گاراژ ماشین‌ها</button>
+   <button class="btn" id="world">🌍 انتخاب مسیر</button>
+  </div>
+  <div class="stats">
+   <div>بهترین امتیاز<strong id="bestMenu">۰</strong></div>
+   <div>سکه‌ها<strong id="coinMenu">۰</strong></div>
+  </div>
+ </div>
+ <div id="hero">
+  <small>ماشین منتخب شما</small>
+  <h2 id="heroName">ماشین نیترو</h2>
+  <p>قدرت | سرعت | هیجان</p>
+ </div>
+</div>
+
+<div id="loading">در حال آماده‌سازی محیط سه‌بعدی...</div>
+
+<div class="panel" id="garagePanel">
+ <div class="card">
+  <h2>گاراژ ماشین‌ها</h2>
+  <p>رنگ ماشین مسابقه‌ای خود را انتخاب کن.</p>
+  <div class="options" id="carOptions"></div>
+  <div class="actions">
+   <button class="btn main" id="garageDone">تأیید انتخاب</button>
+   <button class="btn" data-close="garagePanel">بازگشت</button>
+  </div>
+ </div>
+</div>
+
+<div class="panel" id="worldPanel">
+ <div class="card">
+  <h2>انتخاب مسیر</h2>
+  <p>مسیر مسابقه خود را انتخاب کن.</p>
+  <div class="options" id="trackOptions"></div>
+  <div class="actions">
+   <button class="btn main" id="trackDone">انتخاب مسیر</button>
+   <button class="btn" data-close="worldPanel">بازگشت</button>
+  </div>
+ </div>
+</div>
+
+<div id="hud">
+ <div class="hudgroup">
+  <div class="hudbox"><small>امتیاز</small><strong id="score">۰</strong></div>
+  <div class="hudbox"><small>مسافت</small><strong id="distance">۰</strong></div>
+  <div class="hudbox"><small>سکه</small><strong id="coins">۰</strong></div>
+ </div>
+ <button id="pauseBtn">Ⅱ</button>
+</div>
+
+<div id="controls">
+ <button class="control" id="left">◀</button>
+ <button class="control" id="right">▶</button>
+</div>
+
+<div id="speed">سرعت <strong id="speedValue">۰</strong> کیلومتر</div>
+
+<div class="overlay" id="pausePanel">
+ <div class="card">
+  <h2>مسابقه متوقف شد</h2>
+  <p>هر وقت آماده بودی ادامه بده.</p>
+  <button class="btn main" id="resume">ادامه مسابقه</button>
+  <button class="btn" id="quit">بازگشت به منو</button>
+ </div>
+</div>
+
+<div class="overlay" id="resultPanel">
+ <div class="card">
+  <h2>پایان مسابقه</h2>
+  <p>امتیاز شما: <strong id="finalScore">۰</strong></p>
+  <p>مسافت: <strong id="finalDistance">۰</strong> متر</p>
+  <p>سکه‌های به‌دست‌آمده: <strong id="finalCoins">۰</strong></p>
+  <button class="btn main" id="retry">مسابقه دوباره</button>
+  <button class="btn" id="home">بازگشت به صفحه اصلی</button>
+ </div>
+</div>
+
+<script>
+/* ---------- سیستم صدا ---------- */
+
+const Sound={
+ ctx:null,master:null,engine:null,engine2:null,engineGain:null,
+ musicGain:null,musicTimer:null,musicStep:0,enabled:true,
+ init(){
+  if(this.ctx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  this.ctx=new AC();
+  this.master=this.ctx.createGain();
+  this.master.gain.value=.65;
+  this.master.connect(this.ctx.destination);
+
+  this.engine=this.ctx.createOscillator();
+  this.engine.type='sawtooth';
+  this.engine.frequency.value=65;
+  this.engineGain=this.ctx.createGain();
+  this.engineGain.gain.value=0;
+  const filter=this.ctx.createBiquadFilter();
+  filter.type='lowpass';filter.frequency.value=380;
+  this.engine.connect(filter);
+  filter.connect(this.engineGain);
+  this.engineGain.connect(this.master);
+  this.engine.start();
+
+  this.engine2=this.ctx.createOscillator();
+  this.engine2.type='triangle';
+  this.engine2.frequency.value=90;
+  const g2=this.ctx.createGain();
+  g2.gain.value=0;
+  this.engine2.connect(g2);
+  g2.connect(this.master);
+  this.engine2.start();
+  this.engine2Gain=g2;
+
+  this.musicGain=this.ctx.createGain();
+  this.musicGain.gain.value=.12;
+  this.musicGain.connect(this.master);
+  this.startMusic();
+  this.apply();
+ },
+ apply(){
+  if(!this.master)return;
+  this.master.gain.setTargetAtTime(this.enabled?.65:0,this.ctx.currentTime,.08);
+  $('soundBtn').textContent=this.enabled?'🔊 صدا: روشن':'🔇 صدا: خاموش';
+ },
+ toggle(){
+  this.enabled=!this.enabled;
+  this.init();
+  if(this.ctx)this.apply();
+ },
+ startMusic(){
+  if(this.musicTimer)return;
+  const notes=[220,261.63,329.63,392,329.63,261.63,196,261.63];
+  this.musicTimer=setInterval(()=>{
+   if(!this.ctx||!this.enabled)return;
+   const now=this.ctx.currentTime;
+   const osc=this.ctx.createOscillator();
+   const gain=this.ctx.createGain();
+   osc.type='triangle';
+   osc.frequency.value=notes[this.musicStep%notes.length];
+   gain.gain.setValueAtTime(.0001,now);
+   gain.gain.exponentialRampToValueAtTime(.16,now+.03);
+   gain.gain.exponentialRampToValueAtTime(.0001,now+.38);
+   osc.connect(gain);gain.connect(this.musicGain);
+   osc.start(now);osc.stop(now+.4);
+   this.musicStep++;
+  },420);
+ },
+ engineUpdate(speed,active){
+  if(!this.ctx||!this.engine)return;
+  const now=this.ctx.currentTime;
+  const target=active?Math.min(.11,speed/650):0;
+  this.engineGain.gain.setTargetAtTime(target,now,.12);
+  this.engine.frequency.setTargetAtTime(48+speed*2.1,now,.08);
+  this.engine2Gain.gain.setTargetAtTime(active?target*.4:0,now,.12);
+  this.engine2.frequency.setTargetAtTime(80+speed*3.1,now,.08);
+ },
+ tone(freq,duration,type='sine',volume=.2){
+  if(!this.ctx||!this.enabled)return;
+  const now=this.ctx.currentTime;
+  const o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type;o.frequency.setValueAtTime(freq,now);
+  g.gain.setValueAtTime(.0001,now);
+  g.gain.exponentialRampToValueAtTime(volume,now+.015);
+  g.gain.exponentialRampToValueAtTime(.0001,now+duration);
+  o.connect(g);g.connect(this.master);
+  o.start(now);o.stop(now+duration+.03);
+ },
+ startSound(){
+  this.tone(220,.15,'sawtooth',.16);
+  setTimeout(()=>this.tone(440,.3,'sawtooth',.2),140);
+  setTimeout(()=>this.tone(660,.25,'triangle',.15),280);
+ },
+ coin(){
+  this.tone(880,.12,'sine',.22);
+  setTimeout(()=>this.tone(1320,.18,'sine',.18),80);
+ },
+ crash(){
+  this.tone(100,.5,'sawtooth',.35);
+  this.tone(65,.65,'square',.18);
+ },
+ click(){this.tone(520,.07,'sine',.1)}
+};
+
+/* ---------- تنظیمات بازی ---------- */
+
+const $=id=>document.getElementById(id);
+const fa=n=>Math.floor(n).toLocaleString('fa-IR');
+let best=+(localStorage.getItem('nrBest')||0);
+let bank=+(localStorage.getItem('nrCoins')||0);
+let selectedCar=0,selectedTrack=0;
+
+const carColors=[
+ {name:'آبی نئون',color:0x00cce8},
+ {name:'قرمز آتشین',color:0xf12d4b},
+ {name:'بنفش',color:0x9b59ff},
+ {name:'طلایی',color:0xffb52e},
+ {name:'نقره‌ای',color:0xaaaaaa},
+ {name:'سبز',color:0x62df62}
+];
+
+const tracks=[
+ {name:'شهر نئون',sky:0x080e21,road:0x181b29},
+ {name:'جاده کویری',sky:0xb87845,road:0x37302b},
+ {name:'توکیو',sky:0x160b30,road:0x181526},
+ {name:'جاده برفی',sky:0x9ccce7,road:0x343d49},
+ {name:'جنگل تاریک',sky:0x071b19,road:0x202c2b},
+ {name:'ساحل',sky:0x4e9dc7,road:0x303b42}
+];
+
+function refreshStats(){
+ $('bestMenu').textContent=fa(best);
+ $('coinMenu').textContent=fa(bank);
+}
+refreshStats();
+
+let THREE=null,scene,camera,renderer,player,road;
+let traffic=[],coins=[],marks=[],buildings=[];
+let ready=false,loading=false,running=false,paused=false;
+let score=0,distance=0,earned=0,speed=0,elapsed=0;
+let left=false,right=false,steer=0,last=0;
+const lanes=[-4,0,4];
+
+function showPanel(id){$(id).style.display='flex'}
+function hidePanel(id){$(id).style.display='none'}
+
+$('soundBtn').onclick=()=>Sound.toggle();
+
+function buildOptions(){
+ $('carOptions').innerHTML='';
+ carColors.forEach((c,i)=>{
+  const b=document.createElement('button');
+  b.className='option'+(i===selectedCar?' selected':'');
+  b.innerHTML=`<span class="dot" style="background:#${c.color.toString(16).padStart(6,'0')}"></span>${c.name}`;
+  b.onclick=()=>{
+   Sound.click();selectedCar=i;buildOptions();
+   $('heroName').textContent=c.name;
+   if(ready)changePlayer();
+  };
+  $('carOptions').appendChild(b);
+ });
+ $('trackOptions').innerHTML='';
+ tracks.forEach((t,i)=>{
+  const b=document.createElement('button');
+  b.className='option'+(i===selectedTrack?' selected':'');
+  b.textContent=t.name;
+  b.onclick=()=>{Sound.click();selectedTrack=i;buildOptions()};
+  $('trackOptions').appendChild(b);
+ });
+}
+buildOptions();
+
+$('garage').onclick=()=>{Sound.click();showPanel('garagePanel')};
+$('world').onclick=()=>{Sound.click();showPanel('worldPanel')};
+$('garageDone').onclick=()=>{Sound.click();hidePanel('garagePanel')};
+$('trackDone').onclick=()=>{Sound.click();applyTrack();hidePanel('worldPanel')};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hidePanel(b.dataset.close));
+
+/* ---------- ساخت ماشین ---------- */
+
+function createCar(color){
+ const g=new THREE.Group();
+ const mat=new THREE.MeshStandardMaterial({color,metalness:.55,roughness:.3});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.8,.55,3.3),mat);
+ body.position.y=.7;g.add(body);
+ const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.35,.65,1.55),new THREE.MeshStandardMaterial({color:0x10243b,metalness:.5,roughness:.15}));
+ cabin.position.set(0,1.2,-.25);g.add(cabin);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(1.1,.08,.8),mat);
+ roof.position.set(0,1.55,-.25);g.add(roof);
+ const wheels=[];
+ for(const x of [-.92,.92])for(const z of [-1,1]){
+  const w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.23,12),new THREE.MeshStandardMaterial({color:0x080a0e}));
+  w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w);wheels.push(w);
+ }
+ for(const x of [-.6,.6]){
+  const h=new THREE.Mesh(new THREE.BoxGeometry(.3,.13,.06),new THREE.MeshBasicMaterial({color:0x9ffaff}));
+  h.position.set(x,.78,1.68);g.add(h);
+  const r=new THREE.Mesh(new THREE.BoxGeometry(.3,.13,.06),new THREE.MeshBasicMaterial({color:0xff173e}));
+  r.position.set(x,.75,-1.68);g.add(r);
+ }
+ g.userData.wheels=wheels;
+ return g;
+}
+
+function addBox(w,h,d,color,x,y,z){
+ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color}));
+ m.position.set(x,y,z);m.castShadow=true;scene.add(m);return m;
+}
+
+/* ---------- بارگذاری سه‌بعدی ---------- */
+
+function initScene(){
+ if(loading||ready)return;
+ loading=true;
+ $('loading').style.display='block';
+ import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js')
+ .then(mod=>{
+  THREE=mod;
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,250);
+  camera.position.set(0,5.5,12);
+
+  renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+  $('game').appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xb8dcff,0x151525,2));
+  const light=new THREE.DirectionalLight(0xffffff,1.5);
+  light.position.set(-5,12,8);scene.add(light);
+
+  const t=tracks[selectedTrack];
+  scene.background=new THREE.Color(t.sky);
+  scene.fog=new THREE.Fog(t.sky,45,160);
+
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,350),new THREE.MeshStandardMaterial({color:0x101c25}));
+  ground.rotation.x=-Math.PI/2;ground.position.set(0,-.15,-100);scene.add(ground);
+
+  road=new THREE.Mesh(new THREE.PlaneGeometry(14,350),new THREE.MeshStandardMaterial({color:t.road}));
+  road.rotation.x=-Math.PI/2;road.position.set(0,-.05,-100);scene.add(road);
+
+  addBox(.15,.04,350,0x00eaff,-7,.01,-100);
+  addBox(.15,.04,350,0xff287e,7,.01,-100);
+
+  for(let i=0;i<32;i++){
+   marks.push(addBox(.12,.035,3,0xeafaff,0,.01,-i*9));
+  }
+
+  for(let i=0;i<12;i++){
+   const z=-i*20-10;
+   for(const x of [-13,13]){
+    const h=7+Math.random()*12,w=3+Math.random()*3;
+    buildings.push(addBox(w,h,4,[0x182b48,0x25324d,0x283a54][i%3],x,h/2,z));
+   }
+  }
+
+  player=createCar(carColors[selectedCar].color);
+  player.position.set(0,0,5);scene.add(player);
+
+  for(let i=0;i<6;i++){
+   const car=createCar([0xff334f,0xffffff,0x8e59ff,0xffa52f][i%4]);
+   car.position.set(lanes[i%3],0,-35-i*32);scene.add(car);traffic.push(car);
+  }
+
+  const geo=new THREE.TorusGeometry(.42,.12,8,16);
+  const mat=new THREE.MeshStandardMaterial({color:0xffd21c,emissive:0x664400});
+  for(let i=0;i<10;i++){
+   const c=new THREE.Mesh(geo,mat);
+   c.rotation.x=Math.PI/2;
+   c.position.set(lanes[i%3],1.2,-25-i*23);
+   scene.add(c);coins.push(c);
+  }
+
+  ready=true;loading=false;
+  $('loading').style.display='none';
+  applyTrack();
+  animate(0);
+  if(startPending){startPending=false;startGame()}
+ })
+ .catch(()=>{
+  loading=false;
+  $('loading').textContent='بارگذاری سه‌بعدی ناموفق بود. اتصال اینترنت را بررسی کن.';
+  $('loading').style.display='block';
+  $('start').disabled=false;
+ });
+}
+
+function applyTrack(){
+ if(!ready)return;
+ scene.background.setHex(tracks[selectedTrack].sky);
+ scene.fog.color.setHex(tracks[selectedTrack].sky);
+ road.material.color.setHex(tracks[selectedTrack].road);
+}
+function changePlayer(){
+ if(!ready)return;
+ scene.remove(player);
+ player=createCar(carColors[selectedCar].color);
+ player.position.set(0,0,5);scene.add(player);
+}
+
+let startPending=false;
+$('start').onclick=()=>{
+ Sound.init();
+ if(Sound.ctx)Sound.ctx.resume();
+ Sound.startSound();
+ if(!ready){
+  $('start').textContent='در حال آماده‌سازی...';
+  $('start').disabled=true;
+  startPending=true;
+  initScene();
+ }else startGame();
+};
+
+/* ---------- مسابقه ---------- */
+
+function resetWorld(){
+ marks.forEach((m,i)=>m.position.z=-i*9);
+ buildings.forEach((b,i)=>b.position.z=-10-i*20);
+ traffic.forEach((c,i)=>c.position.set(lanes[i%3],0,-35-i*32));
+ coins.forEach((c,i)=>{
+  c.visible=true;
+  c.position.set(lanes[i%3],1.2,-25-i*23);
+ });
+}
+
+function startGame(){
+ if(!ready)return;
+ Sound.init();
+ if(Sound.ctx)Sound.ctx.resume();
+ Sound.startSound();
+ score=0;distance=0;earned=0;elapsed=0;speed=25;steer=0;
+ left=false;right=false;
+ player.position.set(0,0,5);
+ resetWorld();
+ running=true;paused=false;last=performance.now();
+ $('menu').style.display='none';
+ $('hud').style.display='flex';
+ $('controls').style.display='block';
+ $('speed').style.display='block';
+ hidePanel('pausePanel');hidePanel('resultPanel');
+ $('start').textContent='▶ شروع مسابقه';
+ $('start').disabled=false;
+}
+
+function collision(a,b){
+ return Math.abs(a.position.x-b.position.x)<1.45&&Math.abs(a.position.z-b.position.z)<2.5;
+}
+
+function endGame(){
+ if(!running)return;
+ running=false;
+ Sound.engineUpdate(0,false);
+ Sound.crash();
+ best=Math.max(best,Math.floor(score));
+ bank+=earned;
+ localStorage.setItem('nrBest',best);
+ localStorage.setItem('nrCoins',bank);
+ refreshStats();
+ $('finalScore').textContent=fa(score);
+ $('finalDistance').textContent=fa(distance);
+ $('finalCoins').textContent=fa(earned);
+ $('hud').style.display='none';
+ $('controls').style.display='none';
+ $('speed').style.display='none';
+ showPanel('resultPanel');
+}
+
+function update(dt){
+ if(!running||paused)return;
+ dt=Math.min(dt,.04);
+ elapsed+=dt;
+ speed=Math.min(25+elapsed*1.5,75);
+ const v=speed*dt;
+
+ if(left)steer-=dt*3.5;
+ if(right)steer+=dt*3.5;
+ if(!left&&!right)steer*=Math.pow(.001,dt);
+ steer=THREE.MathUtils.clamp(steer,-1,1);
+
+ player.position.x=THREE.MathUtils.clamp(player.position.x+steer*dt*7.5,-5.1,5.1);
+ player.rotation.z=-steer*.16;
+ player.rotation.y=-steer*.07;
+
+ distance+=v;score+=v*.8;
+
+ marks.forEach(m=>{
+  m.position.z+=v;
+  if(m.position.z>12)m.position.z-=288;
+ });
+
+ buildings.forEach(b=>{
+  b.position.z+=v;
+  if(b.position.z>18)b.position.z-=260;
+ });
+
+ for(const c of traffic){
+  c.position.z+=v*.8;
+  if(c.position.z>13){
+   c.position.z=-190-Math.random()*50;
+   c.position.x=lanes[Math.floor(Math.random()*3)];
+  }
+  if(collision(player,c)){endGame();return}
+ }
+
+ for(const c of coins){
+  c.rotation.z+=dt*2.5;
+  c.position.z+=v;
+  if(c.position.z>12){
+   c.position.z=-210-Math.random()*50;
+   c.position.x=lanes[Math.floor(Math.random()*3)];
+   c.visible=true;
+  }
+  if(c.visible&&Math.abs(player.position.x-c.position.x)<1.2&&Math.abs(player.position.z-c.position.z)<2){
+   c.visible=false;earned++;score+=100;Sound.coin();
+  }
+ }
+
+ player.userData.wheels.forEach(w=>w.rotation.x+=v*.4);
+ camera.position.x+=(player.position.x*.3-camera.position.x)*dt*3;
+ camera.lookAt(player.position.x*.2,1,-7);
+
+ Sound.engineUpdate(speed,true);
+
+ $('score').textContent=fa(score);
+ $('distance').textContent=fa(distance);
+ $('coins').textContent=fa(earned);
+ $('speedValue').textContent=fa(speed*5);
+}
+
+function animate(time){
+ requestAnimationFrame(animate);
+ const dt=last?(time-last)/1000:0;
+ if(running&&!paused){
+  last=time;
+  update(dt);
+ }else if(!running&&player){
+  player.rotation.y=Math.sin(time*.0005)*.07;
+  camera.position.x=Math.sin(time*.0003)*.5;
+  camera.lookAt(0,1,-5);
+ }
+ if(renderer)renderer.render(scene,camera);
+}
+
+/* ---------- توقف و بازگشت ---------- */
+
+function pause(){
+ if(!running)return;
+ paused=!paused;
+ $('pausePanel').style.display=paused?'flex':'none';
+ $('pauseBtn').textContent=paused?'▶':'Ⅱ';
+ if(paused)Sound.engineUpdate(0,false);
+ else{
+  last=performance.now();
+  Sound.engineUpdate(speed,true);
+ }
+}
+$('pauseBtn').onclick=pause;
+$('resume').onclick=pause;
+
+function home(){
+ running=false;paused=false;
+ Sound.engineUpdate(0,false);
+ left=false;right=false;
+ $('hud').style.display='none';
+ $('controls').style.display='none';
+ $('speed').style.display='none';
+ hidePanel('pausePanel');hidePanel('resultPanel');
+ $('menu').style.display='flex';
+ $('start').disabled=false;
+ $('start').textContent='▶ شروع مسابقه';
+ refreshStats();
+}
+$('quit').onclick=home;
+$('home').onclick=home;
+$('retry').onclick=startGame;
+
+function hold(id,fn){
+ const b=$(id);
+ b.addEventListener('pointerdown',e=>{
+  e.preventDefault();b.classList.add('active');fn(true);
+  try{b.setPointerCapture(e.pointerId)}catch{}
+ });
+ const release=e=>{
+  if(e)e.preventDefault();
+  b.classList.remove('active');fn(false);
+ };
+ b.addEventListener('pointerup',release);
+ b.addEventListener('pointercancel',release);
+ b.addEventListener('lostpointercapture',()=>release());
+}
+hold('left',v=>left=v);
+hold('right',v=>right=v);
+
+window.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')left=true;
+ if(e.key==='ArrowRight'||e.key==='d')right=true;
+});
+window.addEventListener('keyup',e=>{
+ if(e.key==='ArrowLeft'||e.key==='a')left=false;
+ if(e.key==='ArrowRight'||e.key==='d')right=false;
+});
+
+window.addEventListener('resize',()=>{
+ if(!ready)return;
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));
+});
+
+// صفحه منو بدون انتظار برای سه‌بعدی نمایش داده می‌شود.
+setTimeout(initScene,150);
+</script>
+</body>
+</html>
