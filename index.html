@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#07182f">
+  <title>NITRO RUSH - نیترو راش</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="game"></div>
+
+  <div id="hud" class="hidden">
+    <div class="stat">
+      <small>امتیاز</small>
+      <strong id="score">۰</strong>
+    </div>
+    <div class="stat">
+      <small>سرعت</small>
+      <strong><span id="speed">۰</span> km/h</strong>
+    </div>
+    <div class="stat">
+      <small>سکه</small>
+      <strong id="coins">۰</strong>
+    </div>
+  </div>
+
+  <button id="pauseBtn" class="hidden" aria-label="توقف">Ⅱ</button>
+
+  <!-- فلش راست سمت چپ صفحه و فلش چپ سمت راست صفحه -->
+  <div id="controls" class="hidden">
+    <button class="control" id="rightBtn" aria-label="حرکت به راست">▶</button>
+    <button class="control" id="leftBtn" aria-label="حرکت به چپ">◀</button>
+  </div>
+
+  <div id="menu" class="screen">
+    <div class="panel">
+      <div class="logo">NITRO <span>RUSH</span></div>
+      <div class="subtitle">مسابقه خیابانی | نسخه سه‌بعدی</div>
+      <div class="hero-car">🏎️</div>
+      <button class="main-btn" id="startBtn">شروع مسابقه</button>
+      <button class="main-btn alt-btn" id="soundBtn">فعال‌سازی صدا 🔊</button>
+      <div class="info">
+        از ماشین‌های دیگر فاصله بگیر و سکه‌ها را جمع کن.<br>
+        سرعت ماشین به‌مرور بیشتر می‌شود!
+      </div>
+      <div id="message">در حال آماده‌سازی موتور سه‌بعدی...</div>
+    </div>
+  </div>
+
+  <div id="gameOver" class="screen hidden">
+    <div class="panel">
+      <div class="logo">GAME <span>OVER</span></div>
+      <div class="hero-car">🏁</div>
+      <p>امتیاز تو: <strong id="finalScore">۰</strong></p>
+      <p>رکورد: <strong id="bestScore">۰</strong></p>
+      <button class="main-btn" id="restartBtn">دوباره مسابقه بده</button>
+      <button class="main-btn alt-btn" id="homeBtn">بازگشت به منو</button>
+    </div>
+  </div>
+
+  <div id="loadingError" class="screen hidden">
+    <div class="panel">
+      <h2>بارگذاری بازی ناموفق بود</h2>
+      <p>اتصال اینترنت یا پشتیبانی مرورگر از WebGL را بررسی کن.</p>
+      <button class="main-btn" id="reloadBtn">تلاش دوباره</button>
+    </div>
+  </div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
