@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مغزتو گول نزن!</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#101528;
+  color:white;
+  font-family:Tahoma,Arial,sans-serif;
+  overflow:hidden;
+}
+#game{
+  width:100%;
+  height:100dvh;
+  position:relative;
+}
+#scene{
+  position:absolute;
+  inset:0;
+}
+canvas{display:block}
+.top{
+  position:absolute;
+  top:12px;
+  right:12px;
+  left:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  z-index:3;
+}
+.stat{
+  background:#202b48dd;
+  border:1px solid #53648c;
+  border-radius:14px;
+  padding:10px 13px;
+  font-size:13px;
+}
+h1{
+  position:absolute;
+  top:65px;
+  width:100%;
+  text-align:center;
+  font-size:25px;
+  color:#8ee9ff;
+  text-shadow:0 0 18px #00bfff;
+  z-index:2;
+  margin:0;
+}
+.subtitle{
+  position:absolute;
+  top:105px;
+  width:100%;
+  text-align:center;
+  color:#c7d4ee;
+  font-size:12px;
+  z-index:2;
+}
+.panel{
+  position:absolute;
+  bottom:15px;
+  left:12px;
+  right:12px;
+  z-index:4;
+  background:#18233aee;
+  border:1px solid #53648c;
+  border-radius:22px;
+  padding:17px;
+  text-align:center;
+  box-shadow:0 10px 35px #0008;
+}
+#question{
+  font-size:17px;
+  line-height:1.9;
+  margin-bottom:12px;
+}
+.answers{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+}
+.answer{
+  border:1px solid #52688f;
+  background:#293956;
+  color:white;
+  border-radius:12px;
+  padding:13px 7px;
+  font-size:14px;
+  cursor:pointer;
+}
+.answer:active{transform:scale(.97)}
+.answer:disabled{opacity:.6}
+#message{
+  margin-top:12px;
+  min-height:23px;
+  font-size:13px;
+  color:#9cecff;
+}
+#next{
+  display:none;
+  border:0;
+  background:#00c7a2;
+  color:#071c24;
+  border-radius:12px;
+  padding:12px 25px;
+  font-weight:bold;
+  font-size:14px;
+  margin-top:8px;
+  cursor:pointer;
+}
+.hint{
+  font-size:11px;
+  color:#9aabc9;
+  margin-top:9px;
+}
+@media(min-width:700px){
+  .panel{max-width:570px;left:50%;right:auto;width:90%;transform:translateX(-50%)}
+}
+</style>
+</head>
+
+<body>
+<div id="game">
+  <div id="scene"></div>
+
+  <div class="top">
+    <div class="stat">⭐ امتیاز: <span id="score">۰</span></div>
+    <div class="stat">🎯 مرحله: <span id="level">۱</span></div>
+    <div class="stat">🏆 رکورد: <span id="record">۰</span></div>
+  </div>
+
+  <h1>مغزتو گول نزن!</h1>
+  <div class="subtitle">به اتاق نگاه کن و آماده حل معما شو!</div>
+
+  <div class="panel">
+    <div id="question">آماده‌ای؟ اولین معما رو شروع کن!</div>
+    <div class="answers" id="answers"></div>
+    <div id="message"></div>
+    <button id="next" onclick="nextQuestion()">معمای بعدی ←</button>
+    <div class="hint">برای چرخاندن اتاق، صفحه را لمس کن و بکش.</div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101528);
+scene.fog = new THREE.Fog(0x101528, 12, 27);
+
+const camera = new THREE.PerspectiveCamera(
+  55, window.innerWidth/window.innerHeight, 0.1, 100
+);
+camera.position.set(0, 3.2, 9);
+camera.lookAt(0, 1.4, 0);
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.getElementById('scene').appendChild(renderer.domElement);
+
+// نورپردازی
+scene.add(new THREE.AmbientLight(0xffffff,1.3));
+
+const light = new THREE.DirectionalLight(0xffffff,2.2);
+light.position.set(4,8,5);
+light.castShadow = true;
+scene.add(light);
+
+const blueLight = new THREE.PointLight(0x00bfff,35,15);
+blueLight.position.set(-3,3,2);
+scene.add(blueLight);
+
+const purpleLight = new THREE.PointLight(0x8c52ff,25,12);
+purpleLight.position.set(3,3,-3);
+scene.add(purpleLight);
+
+// ساخت اتاق
+const room = new THREE.Group();
+scene.add(room);
+
+function material(color, roughness=.65){
+ return new THREE.MeshStandardMaterial({color,roughness});
+}
+
+function box(w,h,d,color,x,y,z){
+ const mesh = new THREE.Mesh(
+  new THREE.BoxGeometry(w,h,d),material(color)
+ );
+ mesh.position.set(x,y,z);
+ mesh.castShadow = true;
+ mesh.receiveShadow = true;
+ room.add(mesh);
+ return mesh;
+}
+
+// کف و دیوارها
+box(12,.25,12,0x263552,0,0,0);
+box(12,6,.25,0x192640,0,3,-6);
+box(.25,6,12,0x1b2944,-6,3,0);
+box(.25,6,12,0x1b2944,6,3,0);
+
+// سقف نورانی
+const ceiling = box(12,.15,12,0x283858,0,6,0);
+
+// پنجره
+box(2.5,2.3,.12,0x243b62,-2.5,3.5,-5.8);
+box(2.2,2,.08,0x36b8dc,-2.5,3.5,-5.7);
+
+// قاب پنجره
+box(.12,2.4,.15,0x8ee9ff,-3.75,3.5,-5.65);
+box(.12,2.4,.15,0x8ee9ff,-1.25,3.5,-5.65);
+box(2.6,.12,.15,0x8ee9ff,-2.5,4.7,-5.65);
+box(2.6,.12,.15,0x8ee9ff,-2.5,2.3,-5.65);
+
+// میز
+box(3,.25,1.4,0x684b3b,0,1.25,-2.5);
+for(const x of [-1.25,1.25]){
+ for(const z of [-3,-2]){
+  box(.18,1.2,.18,0x44352e,x,.6,z);
+ }
+}
+
+// اشیای سه‌بعدی معما
+const objects = [];
+
+function addObject(geometry,color,x,y,z,scale=1){
+ const mesh = new THREE.Mesh(
+  geometry,
+  new THREE.MeshStandardMaterial({
+   color,
+   metalness:.25,
+   roughness:.3,
+   emissive:color,
+   emissiveIntensity:.08
+  })
+ );
+ mesh.position.set(x,y,z);
+ mesh.scale.setScalar(scale);
+ mesh.castShadow = true;
+ room.add(mesh);
+ objects.push(mesh);
+ return mesh;
+}
+
+const cube = addObject(
+ new THREE.BoxGeometry(1,1,1),0x00d9ff,-1.4,2.1,-2.5,.75
+);
+
+const sphere = addObject(
+ new THREE.SphereGeometry(.55,32,32),0xffbd4a,0,2.2,-2.5
+);
+
+const cone = addObject(
+ new THREE.ConeGeometry(.55,1.1,32),0xb879ff,1.4,2.1,-2.5,.8
+);
+
+// چراغ‌های تزئینی
+for(let i=0;i<8;i++){
+ const a = new THREE.Mesh(
+  new THREE.SphereGeometry(.07,16,16),
+  new THREE.MeshBasicMaterial({color:0x5deaff})
+ );
+ a.position.set(-3.5+i,4.8,-5.55);
+ room.add(a);
+}
+
+// فرش
+const rug = new THREE.Mesh(
+ new THREE.BoxGeometry(4,.05,2.5),
+ material(0x473b78)
+);
+rug.position.set(0,.16,1);
+room.add(rug);
+
+// حلقه تزئینی
+const ring = new THREE.Mesh(
+ new THREE.TorusGeometry(.8,.035,12,80),
+ new THREE.MeshBasicMaterial({color:0x00d9ff})
+);
+ring.position.set(0,3.7,-5.65);
+room.add(ring);
+
+// کنترل چرخش دوربین با لمس و ماوس
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+let rotY = 0;
+let rotX = 0;
+
+renderer.domElement.addEventListener('pointerdown',e=>{
+ dragging = true;
+ lastX=e.clientX;
+ lastY=e.clientY;
+});
+
+window.addEventListener('pointerup',()=>dragging=false);
+
+window.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ rotY += (e.clientX-lastX)*.006;
+ rotX += (e.clientY-lastY)*.003;
+ rotX = Math.max(-.25,Math.min(.3,rotX));
+ lastX=e.clientX;
+ lastY=e.clientY;
+});
+
+// سوالات بازی
+const questions = [
+ {
+  q:"کدام مورد با بقیه فرق دارد؟",
+  a:["مکعب","کره","مثلث","کره"],
+  correct:2,
+  explain:"مثلث یک شکل دوبعدی است؛ بقیه شکل‌های سه‌بعدی‌اند!"
+ },
+ {
+  q:"اگر از ۵ سیب، ۲ سیب برداری، چند سیب داری؟",
+  a:["۲","۳","۵","۷"],
+  correct:0,
+  explain:"تو ۲ سیب برداشتی؛ پس ۲ سیب داری!"
+ },
+ {
+  q:"کدام ماه ۲۸ روز دارد؟",
+  a:["فقط فوریه","همه ماه‌ها","اسفند","هیچ‌کدام"],
+  correct:1,
+  explain:"همه ماه‌ها حداقل ۲۸ روز دارند!"
+ },
+ {
+  q:"یک پدر و پسر ۳۰ سال اختلاف سن دارند. اگر پسر ۱۰ ساله باشد، پدر چند سال دارد؟",
+  a:["۳۰","۴۰","۲۰","۵۰"],
+  correct:1,
+  explain:"۱۰ + ۳۰ = ۴۰ سال."
+ },
+ {
+  q:"کدام سنگین‌تر است؟ یک کیلو آهن یا یک کیلو پنبه؟",
+  a:["آهن","پنبه","برابرند","بستگی دارد"],
+  correct:2,
+  explain:"هر دو دقیقاً یک کیلوگرم هستند!"
+ },
+ {
+  q:"اگر ساعت ۳ باشد، زاویه بین عقربه‌ها چند درجه است؟",
+  a:["۹۰","۱۸۰","۴۵","۳۶۰"],
+  correct:0,
+  explain:"عقربه‌ها در ساعت ۳ زاویه ۹۰ درجه می‌سازند."
+ },
+ {
+  q:"چه چیزی هرچه بیشتر از آن برداری، بزرگ‌تر می‌شود؟",
+  a:["کیسه","چاله","درخت","کتاب"],
+  correct:1,
+  explain:"هرچه از چاله خاک بیشتری برداری، بزرگ‌تر می‌شود!"
+ },
+ {
+  q:"کدام عدد با بقیه فرق دارد؟",
+  a:["۲","۴","۶","۹"],
+  correct:3,
+  explain:"۲، ۴ و ۶ زوج‌اند؛ اما ۹ فرد است."
+ }
+];
+
+let current=0;
+let score=0;
+let answered=false;
+
+let record=Number(localStorage.getItem('brainRecord')||0);
+document.getElementById('record').textContent=record;
+
+function toFa(n){
+ return String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+}
+
+function showQuestion(){
+ answered=false;
+ document.getElementById('question').textContent=questions[current].q;
+ document.getElementById('level').textContent=toFa(current+1);
+ document.getElementById('message').textContent='';
+ document.getElementById('next').style.display='none';
+
+ const area=document.getElementById('answers');
+ area.innerHTML='';
+
+ questions[current].a.forEach((answer,index)=>{
+  const btn=document.createElement('button');
+  btn.className='answer';
+  btn.textContent=answer;
+  btn.onclick=()=>checkAnswer(index,btn);
+  area.appendChild(btn);
+ });
+}
+
+function checkAnswer(index,button){
+ if(answered)return;
+ answered=true;
+
+ const q=questions[current];
+ const buttons=document.querySelectorAll('.answer');
+ buttons.forEach(b=>b.disabled=true);
+
+ if(index===q.correct){
+  score+=10;
+  document.getElementById('message').textContent='آفرین! درست جواب دادی 🎉';
+  button.style.background='#087b67';
+ }else{
+  document.getElementById('message').textContent='این بار گول خوردی! '+q.explain;
+  button.style.background='#8a3548';
+  buttons[q.correct].style.background='#087b67';
+ }
+
+ document.getElementById('score').textContent=toFa(score);
+
+ if(score>record){
+  record=score;
+  localStorage.setItem('brainRecord',record);
+  document.getElementById('record').textContent=toFa(record);
+ }
+
+ document.getElementById('next').style.display='inline-block';
+ document.getElementById('next').textContent=
+  current===questions.length-1?'پایان بازی':'معمای بعدی ←';
+}
+
+window.nextQuestion=function(){
+ current++;
+ if(current>=questions.length){
+  document.getElementById('question').textContent='🎉 بازی تمام شد!';
+  document.getElementById('answers').innerHTML='';
+  document.getElementById('message').textContent=
+   'امتیاز نهایی تو: '+toFa(score)+' از '+toFa(questions.length*10);
+  document.getElementById('next').textContent='شروع دوباره';
+  document.getElementById('next').onclick=restart;
+  return;
+ }
+ showQuestion();
+};
+
+function restart(){
+ current=0;
+ score=0;
+ document.getElementById('score').textContent='۰';
+ document.getElementById('next').onclick=window.nextQuestion;
+ showQuestion();
+}
+
+showQuestion();
+
+// انیمیشن محیط سه‌بعدی
+function animate(){
+ requestAnimationFrame(animate);
+
+ cube.rotation.x+=.004;
+ cube.rotation.y+=.008;
+ sphere.rotation.y+=.006;
+ cone.rotation.y-=.006;
+
+ room.rotation.y += (rotY-room.rotation.y)*.08;
+ room.rotation.x += (rotX-room.rotation.x)*.08;
+
+ ring.rotation.z+=.003;
+
+ renderer.render(scene,camera);
+}
+animate();
+
+// تنظیم اندازه صفحه
+window.addEventListener('resize',()=>{
+ camera.aspect=window.innerWidth/window.innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(window.innerWidth,window.innerHeight);
+});
+</script>
+</body>
+</html>
