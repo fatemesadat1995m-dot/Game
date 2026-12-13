@@ -1,0 +1,1170 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1030">
+<title>بزرگراه شبانه</title>
+
+<!-- کیت رسمی ایتا -->
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+ width:100%;height:100%;overflow:hidden;
+ background:#0b1030;color:white;
+ font-family:Vazirmatn,Tahoma,sans-serif;
+ touch-action:none;user-select:none;
+}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.screen{
+ position:fixed;inset:0;z-index:5;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:flex-end;
+ gap:14px;padding:6vh 20px;
+ text-align:center;
+ background:linear-gradient(transparent 25%,rgba(5,7,20,.94));
+}
+.screen[hidden]{display:none!important}
+h1{
+ font-size:clamp(2.4rem,9vw,4.7rem);
+ font-weight:900;color:#ffb347;
+ text-shadow:0 0 25px rgba(255,150,60,.5);
+ line-height:1.2;
+}
+.screen p{max-width:35em;line-height:2;color:#d0d7ef}
+.keys{
+ display:flex;gap:8px;flex-wrap:wrap;
+ justify-content:center;font-size:.85rem;color:#aab8e4
+}
+.keys span{
+ padding:6px 10px;border:1px solid #3a4580;
+ border-radius:10px;background:#111735
+}
+button{font:inherit;font-weight:700;cursor:pointer}
+.go{
+ background:#ffb347;color:#1a1020;
+ font-size:1.15rem;padding:13px 38px;
+ border-radius:14px;border:0;margin-top:5px
+}
+.go:active{transform:scale(.97)}
+.channel{
+ color:white;background:#27376c;
+ border:1px solid #536ba9;
+ padding:11px 22px;border-radius:12px;
+ text-decoration:none;font-weight:700
+}
+#hud{display:none}
+.playing #hud{display:block}
+.box{
+ position:fixed;top:calc(12px + env(safe-area-inset-top));
+ background:rgba(8,10,28,.78);
+ border:1px solid #354477;
+ border-radius:12px;padding:6px 14px;
+ pointer-events:none;z-index:3
+}
+.box small{display:block;font-size:.72rem;color:#aab8e4}
+.box b{font-size:1.35rem}
+#b1{right:12px}
+#b2{right:120px}
+#snd{
+ position:fixed;top:calc(12px + env(safe-area-inset-top));
+ left:12px;width:43px;height:43px;
+ border-radius:12px;background:#111a3b;
+ border:1px solid #354477;color:white;z-index:4
+}
+#speedo{
+ position:fixed;bottom:calc(65px + env(safe-area-inset-bottom));
+ left:50%;transform:translateX(-50%);
+ text-align:center;pointer-events:none
+}
+#kmh{font-size:3rem;font-weight:900;line-height:1}
+#speedo small{color:#aab8e4}
+#nitro{
+ position:fixed;bottom:calc(30px + env(safe-area-inset-bottom));
+ left:50%;transform:translateX(-50%);
+ width:min(240px,55vw);height:9px;
+ border-radius:8px;background:#20294d;overflow:hidden
+}
+#nbar{
+ display:block;height:100%;width:100%;
+ background:#3de7ff;box-shadow:0 0 10px #3de7ff
+}
+#toast{
+ position:fixed;top:22%;left:0;right:0;
+ text-align:center;font-size:1.3rem;
+ font-weight:700;color:#ffb347;
+ opacity:0;transition:opacity .2s;
+ pointer-events:none
+}
+#touch{display:none}
+@media(pointer:coarse){
+ .playing #touch{display:block}
+}
+#touch button{
+ position:fixed;bottom:calc(23px + env(safe-area-inset-bottom));
+ width:68px;height:68px;border-radius:50%;
+ background:rgba(255,255,255,.15);
+ color:white;font-size:1.7rem;
+ border:1px solid rgba(255,255,255,.35);
+ z-index:4;touch-action:none
+}
+#tl{left:15px}
+#tr{left:94px}
+#tn{right:15px;font-size:.9rem;background:rgba(61,231,255,.22)}
+#tb{right:94px;font-size:.9rem}
+@media(max-height:500px){
+ .screen{padding:10px;gap:7px}
+ h1{font-size:2rem}
+ .screen p{font-size:.8rem}
+ #speedo{bottom:45px}
+ #nitro{bottom:15px}
+ #touch button{width:55px;height:55px}
+}
+</style>
+</head>
+
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud">
+ <div class="box" id="b1"><small>امتیاز</small><b id="score">۰</b></div>
+ <div class="box" id="b2"><small>رکورد</small><b id="best">۰</b></div>
+ <button id="snd">🔊</button>
+ <div id="speedo"><div id="kmh">۰</div><small>کیلومتر بر ساعت</small></div>
+ <div id="nitro"><i id="nbar"></i></div>
+ <div id="toast"></div>
+</div>
+
+<div id="touch">
+ <button id="tl" data-k="ArrowLeft">◀</button>
+ <button id="tr" data-k="ArrowRight">▶</button>
+ <button id="tn" data-k="Space">نیترو</button>
+ <button id="tb" data-k="ArrowDown">ترمز</button>
+</div>
+
+<div id="menu" class="screen">
+ <h1>بزرگراه شبانه</h1>
+ <p>شب است و بزرگراه شلوغ. از بین ماشین‌ها عبور کن، نیترو بگیر و رکورد خودت را بشکن!</p>
+ <div class="keys">
+  <span>← → هدایت خودرو</span>
+  <span>↓ ترمز</span>
+  <span>Space نیترو</span>
+ </div>
+ <button class="go" id="go">شروع بازی</button>
+ <button class="channel" id="channelBtn">عضویت در کانال</button>
+</div>
+
+<div id="over" class="screen" hidden>
+ <h1>تصادف کردی!</h1>
+ <p id="res"></p>
+ <button class="go" id="again">دوباره بازی کن</button>
+ <button class="channel" id="homeBtn">بازگشت به منو</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+'use strict';
+
+/* ---------------- ابزارها ---------------- */
+
+const $ = id => document.getElementById(id);
+const fa = n => Math.floor(n).toLocaleString('fa-IR');
+
+const isMobile = matchMedia('(pointer:coarse)').matches;
+const channelURL = 'https://eitaa.com/bozorgrah_shabane';
+
+let state = 'menu';
+let rafId = 0;
+let muted = false;
+let ac = null, osc = null, gain = null;
+let toastTimer = 0;
+
+const keys = Object.create(null);
+
+let speed = 28;
+let score = 0;
+let dist = 0;
+let best = 0;
+let nitro = 100;
+let px = 0;
+let vx = 0;
+let spawnT = 1;
+let crashT = 0;
+let shake = 0;
+let elapsed = 0;
+
+try {
+ best = Number(localStorage.getItem('nightway_best')) || 0;
+} catch(e) {}
+
+/* ---------------- ایتا ---------------- */
+
+const Eitaa = window.Eitaa && window.Eitaa.WebApp;
+
+if(Eitaa){
+ try{
+  Eitaa.ready();
+  Eitaa.expand();
+  Eitaa.BackButton.hide();
+ }catch(e){}
+}
+
+function openChannel(){
+ try{
+  if(Eitaa && typeof Eitaa.openEitaaLink === 'function'){
+   Eitaa.openEitaaLink(channelURL);
+   return;
+  }
+ }catch(e){}
+
+ window.open(channelURL,'_blank','noopener');
+}
+
+$('channelBtn').addEventListener('click',openChannel);
+
+/* دکمه بازگشت ایتا */
+function showBack(){
+ if(Eitaa && Eitaa.BackButton){
+  try{Eitaa.BackButton.show();}catch(e){}
+ }
+}
+
+function hideBack(){
+ if(Eitaa && Eitaa.BackButton){
+  try{Eitaa.BackButton.hide();}catch(e){}
+ }
+}
+
+function backToMenu(){
+ if(state === 'menu') return;
+
+ state = 'menu';
+ speed = 28;
+ vx = 0;
+ px = 0;
+
+ clearKeys();
+ clearTraffic();
+
+ $('over').hidden = true;
+ $('menu').hidden = false;
+ document.body.classList.remove('playing');
+
+ hideBack();
+ updateHUD();
+
+ if(!rafId) requestFrame();
+}
+
+if(Eitaa && Eitaa.BackButton){
+ Eitaa.BackButton.onClick(backToMenu);
+}
+
+$('homeBtn').addEventListener('click',backToMenu);
+
+/* ---------------- گرافیک ---------------- */
+
+if(!window.THREE){
+ $('menu').innerHTML =
+ '<h1>خطای بارگذاری</h1><p>برای اجرای بازی اتصال اینترنت را بررسی کنید.</p>';
+ throw new Error('Three.js unavailable');
+}
+
+const canvas = $('c');
+
+const renderer = new THREE.WebGLRenderer({
+ canvas,
+ antialias:!isMobile,
+ powerPreference:'high-performance',
+ alpha:false
+});
+
+renderer.setPixelRatio(
+ Math.min(window.devicePixelRatio || 1,isMobile ? 1.25 : 1.6)
+);
+
+renderer.setSize(innerWidth,innerHeight,false);
+renderer.outputEncoding = THREE.sRGBEncoding;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1030);
+scene.fog = new THREE.Fog(0x0b1030,55,260);
+
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);
+camera.position.set(0,4,12);
+
+function resize(){
+ const w = innerWidth;
+ const h = innerHeight;
+
+ renderer.setSize(w,h,false);
+ camera.aspect = w/h;
+ camera.updateProjectionMatrix();
+}
+
+addEventListener('resize',resize);
+
+scene.add(new THREE.HemisphereLight(0x8899ff,0x181028,.75));
+
+const moon = new THREE.DirectionalLight(0xaabbff,.8);
+moon.position.set(-6,12,8);
+scene.add(moon);
+
+/* متریال‌ها */
+
+const M = (color,options={}) =>
+ new THREE.MeshStandardMaterial({color,...options});
+
+const basic = color => new THREE.MeshBasicMaterial({color});
+
+const glowTexture = (() => {
+ const c = document.createElement('canvas');
+ c.width = c.height = 64;
+ const g = c.getContext('2d');
+ const r = g.createRadialGradient(32,32,0,32,32,32);
+ r.addColorStop(0,'rgba(255,255,255,1)');
+ r.addColorStop(1,'rgba(255,255,255,0)');
+ g.fillStyle = r;
+ g.fillRect(0,0,64,64);
+ return new THREE.CanvasTexture(c);
+})();
+
+function makeGlow(color,w,l){
+ const m = new THREE.Mesh(
+  new THREE.PlaneGeometry(w,l),
+  new THREE.MeshBasicMaterial({
+   map:glowTexture,
+   color,
+   transparent:true,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
+  })
+ );
+ m.rotation.x = -Math.PI/2;
+ return m;
+}
+
+/* ---------------- جاده ---------------- */
+
+const LANES = [-4,0,4];
+const LEN = 420;
+const movers = [];
+
+function addMover(object,z){
+ object.position.z = z;
+ scene.add(object);
+ movers.push(object);
+}
+
+const ground = new THREE.Mesh(
+ new THREE.PlaneGeometry(600,900),
+ M(0x0c1020,{roughness:1})
+);
+ground.rotation.x = -Math.PI/2;
+ground.position.set(0,-.02,-300);
+scene.add(ground);
+
+const road = new THREE.Mesh(
+ new THREE.PlaneGeometry(12.4,900),
+ M(0x1a1d2b,{roughness:.8})
+);
+road.rotation.x = -Math.PI/2;
+road.position.set(0,0,-300);
+scene.add(road);
+
+[-6.3,6.3].forEach((x,i)=>{
+ const edge = new THREE.Mesh(
+  new THREE.BoxGeometry(.25,.25,900),
+  basic(i ? 0x3de7ff : 0xff3b8a)
+ );
+ edge.position.set(x,.12,-300);
+ scene.add(edge);
+});
+
+/* خط‌کشی */
+
+const dashG = new THREE.BoxGeometry(.2,.02,4);
+const dashM = basic(0xdde6ff);
+
+for(const x of [-2,2]){
+ for(let i=0;i<LEN/12;i++){
+  const d = new THREE.Mesh(dashG,dashM);
+  d.position.x = x;
+  addMover(d,-i*12+20);
+ }
+}
+
+/* چراغ‌های جاده */
+
+const poleM = M(0x2a2f45,{metalness:.5,roughness:.5});
+const lampM = basic(0xffc27a);
+
+for(const side of [-1,1]){
+ for(let i=0;i<10;i++){
+  const group = new THREE.Group();
+
+  const pole = new THREE.Mesh(
+   new THREE.CylinderGeometry(.12,.16,9,7),poleM
+  );
+  pole.position.y = 4.5;
+
+  const arm = new THREE.Mesh(
+   new THREE.BoxGeometry(3,.15,.15),poleM
+  );
+  arm.position.set(-side*1.4,9,0);
+
+  const lamp = new THREE.Mesh(
+   new THREE.BoxGeometry(1,.15,.5),lampM
+  );
+  lamp.position.set(-side*2.6,8.9,0);
+
+  const pool = makeGlow(0xff9a3c,12,12);
+  pool.position.set(-side*2.6,.03,0);
+
+  group.add(pole,arm,lamp,pool);
+  group.position.x = side*7.6;
+
+  addMover(group,-i*42+20);
+ }
+}
+
+/* ساختمان‌ها */
+
+const winTexture = (() => {
+ const c = document.createElement('canvas');
+ c.width = 64;
+ c.height = 128;
+
+ const g = c.getContext('2d');
+ g.fillStyle = '#0d1126';
+ g.fillRect(0,0,64,128);
+
+ for(let y=4;y<124;y+=8){
+  for(let x=4;x<60;x+=8){
+   if(Math.random()<.45){
+    g.fillStyle = Math.random()<.7 ? '#ffcf7a':'#7fd7ff';
+    g.fillRect(x,y,4,5);
+   }
+  }
+ }
+
+ const t = new THREE.CanvasTexture(c);
+ t.encoding = THREE.sRGBEncoding;
+ return t;
+})();
+
+const buildingMaterials = [0x8890b8,0xb09080,0x7f9fb8].map(color =>
+ new THREE.MeshBasicMaterial({map:winTexture,color})
+);
+
+for(const side of [-1,1]){
+ for(let i=0;i<15;i++){
+  const h = 18+Math.random()*40;
+  const w = 9+Math.random()*7;
+
+  const b = new THREE.Mesh(
+   new THREE.BoxGeometry(w,h,w),
+   buildingMaterials[i%3]
+  );
+
+  b.position.set(side*(16+w/2+Math.random()*5),h/2,0);
+  addMover(b,-i*27+20);
+ }
+}
+
+/* ---------------- ساخت ماشین ---------------- */
+
+function extrudeCar(points,width,bevel){
+ const shape = new THREE.Shape();
+
+ points.forEach((p,i)=>{
+  if(i) shape.lineTo(p[0],p[1]);
+  else shape.moveTo(p[0],p[1]);
+ });
+
+ const g = new THREE.ExtrudeGeometry(shape,{
+  depth:width,
+  bevelEnabled:true,
+  bevelThickness:bevel,
+  bevelSize:bevel,
+  bevelSegments:2,
+  curveSegments:3
+ });
+
+ g.translate(0,0,-width/2);
+ return g;
+}
+
+const bodyG = extrudeCar([
+ [-2.2,.4],[2.15,.4],[2.25,.7],
+ [1.9,.88],[.8,1],[-1.9,1],[-2.25,.8]
+],1.9,.06);
+
+const cabG = extrudeCar([
+ [-1.25,1],[-.85,1.48],[.45,1.48],[1.05,1]
+],1.6,.04);
+
+const roofG = new THREE.BoxGeometry(1.35,.07,1.65);
+const mirrorG = new THREE.BoxGeometry(.2,.12,.12);
+const grilleG = new THREE.BoxGeometry(.1,.2,1.3);
+
+const tireG = new THREE.CylinderGeometry(.4,.4,.34,16).rotateZ(Math.PI/2);
+const discG = new THREE.CylinderGeometry(.29,.29,.35,12).rotateZ(Math.PI/2);
+const spokeG = new THREE.BoxGeometry(.37,.5,.05);
+
+const tireM = M(0x0b0b0e,{roughness:1});
+const discM = M(0x1b1e29,{metalness:.7,roughness:.4});
+const spokeM = M(0xb7c0d6,{metalness:.8});
+const glassM = M(0x05070d,{metalness:.7,roughness:.15});
+const darkM = M(0x111318);
+const headM = basic(0xfff4d6);
+const tailM = basic(0xff1a2e);
+
+const paints = {};
+
+function paintOf(color){
+ if(!paints[color]){
+  paints[color] = new THREE.MeshStandardMaterial({
+   color,
+   metalness:.55,
+   roughness:.32
+  });
+ }
+ return paints[color];
+}
+
+function makeCar(color,isPlayer=false){
+ const car = new THREE.Group();
+ const shell = new THREE.Group();
+ const paint = paintOf(color);
+
+ const body = new THREE.Mesh(bodyG,paint);
+ const cabin = new THREE.Mesh(cabG,glassM);
+
+ const roof = new THREE.Mesh(roofG,paint);
+ roof.position.set(-.2,1.555,0);
+
+ const grille = new THREE.Mesh(grilleG,darkM);
+ grille.position.set(2.28,.55,0);
+
+ shell.add(body,cabin,roof,grille);
+ shell.rotation.y = Math.PI/2;
+
+ car.add(shell);
+
+ for(const side of [-1,1]){
+  const mirror = new THREE.Mesh(mirrorG,paint);
+  mirror.position.set(.55,1.08,side*1.0);
+  car.add(mirror);
+
+  const head = new THREE.Mesh(
+   new THREE.BoxGeometry(.5,.14,.1),headM
+  );
+  head.position.set(side*.62,.7,-2.3);
+
+  const tail = new THREE.Mesh(
+   new THREE.BoxGeometry(.55,.12,.08),tailM
+  );
+  tail.position.set(side*.6,.85,2.27);
+
+  car.add(head,tail);
+ }
+
+ const wheels = [];
+
+ for(const sx of [-1,1]){
+  for(const z of [-1.4,1.35]){
+   const wheel = new THREE.Group();
+
+   wheel.add(
+    new THREE.Mesh(tireG,tireM),
+    new THREE.Mesh(discG,discM)
+   );
+
+   for(let i=0;i<5;i++){
+    const spoke = new THREE.Mesh(spokeG,spokeM);
+    spoke.rotation.x = i*Math.PI/5;
+    wheel.add(spoke);
+   }
+
+   wheel.position.set(sx*.9,.4,z);
+   car.add(wheel);
+   wheels.push(wheel);
+  }
+ }
+
+ car.userData.wheels = wheels;
+
+ if(isPlayer){
+  const wing = new THREE.Mesh(
+   new THREE.BoxGeometry(1.7,.06,.45),darkM
+  );
+  wing.position.set(0,1.28,2);
+  car.add(wing);
+
+  const neon = makeGlow(0x3de7ff,4.2,7);
+  neon.position.y = .05;
+  car.add(neon);
+
+  const light = new THREE.SpotLight(0xfff0d0,1.2,65,.5,.6);
+  light.position.set(0,.9,-2.2);
+  light.target.position.set(0,0,-40);
+  car.add(light,light.target);
+ }
+
+ return car;
+}
+
+/* ---------------- ماشین بازیکن و ترافیک ---------------- */
+
+const player = makeCar(0xff7a1a,true);
+scene.add(player);
+
+const traffic = [];
+
+const TRAFFIC_COLORS = [
+  0xe9edf5,0xb8bfcc,0x2d3140,
+  0x1f3b73,0xf2c230,0x8a1f2b,0x2f6b4f
+];
+
+/* افکت تصادف */
+
+const sparks = [];
+
+const sparkGeometry = new THREE.BoxGeometry(.12,.12,.12);
+const sparkMaterial = basic(0xffb84a);
+
+for(let i=0;i<24;i++){
+ const s = new THREE.Mesh(sparkGeometry,sparkMaterial);
+ s.visible = false;
+ scene.add(s);
+ sparks.push(s);
+}
+
+/* ---------------- صدا ---------------- */
+
+function audioStart(){
+ if(ac){
+  if(ac.state === 'suspended') ac.resume();
+  return;
+ }
+
+ try{
+  ac = new (window.AudioContext||window.webkitAudioContext)();
+
+  osc = ac.createOscillator();
+  osc.type = 'sawtooth';
+
+  gain = ac.createGain();
+  gain.gain.value = muted ? 0 : .018;
+
+  const filter = ac.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = 550;
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(ac.destination);
+  osc.start();
+ }catch(e){}
+}
+
+$('snd').addEventListener('click',()=>{
+ muted = !muted;
+ $('snd').textContent = muted ? '🔇':'🔊';
+
+ if(gain){
+  gain.gain.setTargetAtTime(
+   muted ? 0 : .018,ac.currentTime,.04
+  );
+ }
+});
+
+/* ---------------- ورودی‌ها ---------------- */
+
+function clearKeys(){
+ for(const k in keys) keys[k] = false;
+}
+
+addEventListener('keydown',e=>{
+ if(['ArrowLeft','ArrowRight','ArrowDown','Space'].includes(e.code)){
+  e.preventDefault();
+ }
+
+ keys[e.code] = true;
+
+ if(e.code === 'Enter' && state !== 'play'){
+  if(state === 'menu' || state === 'over') start();
+ }
+});
+
+addEventListener('keyup',e=>{
+ keys[e.code] = false;
+});
+
+addEventListener('blur',clearKeys);
+
+document.querySelectorAll('#touch button').forEach(button=>{
+ const key = button.dataset.k;
+
+ button.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  keys[key] = true;
+  try{button.setPointerCapture(e.pointerId)}catch(err){}
+ });
+
+ const release = e=>{
+  keys[key] = false;
+ };
+
+ ['pointerup','pointercancel','lostpointercapture'].forEach(event=>{
+  button.addEventListener(event,release);
+ });
+});
+
+function clearTraffic(){
+ for(const t of traffic) scene.remove(t);
+ traffic.length = 0;
+}
+
+/* ---------------- پیام‌ها ---------------- */
+
+function toast(message){
+ const el = $('toast');
+ el.textContent = message;
+ el.style.opacity = 1;
+
+ clearTimeout(toastTimer);
+
+ toastTimer = setTimeout(()=>{
+  el.style.opacity = 0;
+ },1000);
+}
+
+/* ---------------- شروع بازی ---------------- */
+
+function resetSparks(){
+ sparks.forEach(s=>s.visible=false);
+}
+
+function start(){
+ clearKeys();
+ clearTraffic();
+ resetSparks();
+
+ state = 'play';
+
+ speed = 30;
+ score = 0;
+ dist = 0;
+ nitro = 100;
+ px = 0;
+ vx = 0;
+ spawnT = .8;
+ crashT = 0;
+ shake = 0;
+
+ player.position.set(0,0,0);
+ player.rotation.set(0,0,0);
+
+ camera.position.set(0,4,12);
+ camera.fov = 65;
+ camera.updateProjectionMatrix();
+
+ $('menu').hidden = true;
+ $('over').hidden = true;
+ document.body.classList.add('playing');
+
+ $('toast').style.opacity = 0;
+
+ audioStart();
+ showBack();
+ updateHUD();
+
+ if(!rafId) requestFrame();
+}
+
+$('go').addEventListener('click',start);
+$('again').addEventListener('click',start);
+
+/* ---------------- تصادف ---------------- */
+
+function crash(){
+ if(state !== 'play') return;
+
+ // فقط یک بار اجازه تصادف داده می‌شود
+ state = 'crash';
+
+ crashT = 0;
+ shake = 1.5;
+
+ clearKeys();
+
+ if(Eitaa && Eitaa.HapticFeedback){
+  try{
+   Eitaa.HapticFeedback.notificationOccurred('error');
+  }catch(e){}
+ }
+
+ sparks.forEach(s=>{
+  s.visible = true;
+  s.position.set(px,.8,-2);
+
+  s.userData.v = new THREE.Vector3(
+   (Math.random()-.5)*12,
+   Math.random()*8,
+   -Math.random()*10
+  );
+
+  s.userData.life = .8;
+ });
+}
+
+/* ---------------- پایان بازی ---------------- */
+
+function gameOver(){
+ if(state !== 'crash') return;
+
+ state = 'over';
+ speed = 0;
+ vx = 0;
+
+ clearKeys();
+ clearTraffic();
+
+ document.body.classList.remove('playing');
+
+ const finalScore = Math.floor(score);
+ const newRecord = finalScore > best;
+
+ if(newRecord){
+  best = finalScore;
+
+  try{
+   localStorage.setItem('nightway_best',String(best));
+  }catch(e){}
+ }
+
+ $('res').textContent =
+  'امتیاز تو: '+fa(finalScore)+
+  (newRecord ? ' — رکورد جدید!':' | رکورد: '+fa(best));
+
+ $('over').hidden = false;
+
+ hideBack();
+ updateHUD();
+}
+
+/* ---------------- تولید ترافیک ---------------- */
+
+function spawn(){
+ if(state !== 'play') return;
+
+ const lane = LANES[Math.floor(Math.random()*3)];
+ const z = -260;
+
+ const near = l =>
+  traffic.some(t =>
+   t.userData.lane === l &&
+   Math.abs(t.position.z-z)<35
+  );
+
+ if(near(lane)) return;
+
+ const car = makeCar(
+  TRAFFIC_COLORS[Math.floor(Math.random()*TRAFFIC_COLORS.length)]
+ );
+
+ car.scale.y = .95+Math.random()*.1;
+ car.position.set(lane,0,z);
+
+ car.userData.v = 14+Math.random()*10;
+ car.userData.lane = lane;
+ car.userData.passed = false;
+
+ scene.add(car);
+ traffic.push(car);
+}
+
+/* ---------------- نمایش اطلاعات ---------------- */
+
+function updateHUD(){
+ $('score').textContent = fa(score);
+ $('best').textContent = fa(Math.max(best,score));
+ $('kmh').textContent = fa(speed*3.2);
+ $('nbar').style.width = nitro+'%';
+}
+
+/* ---------------- دوربین ---------------- */
+
+const camTarget = new THREE.Vector3();
+const lookTarget = new THREE.Vector3();
+const look = new THREE.Vector3();
+
+const clock = new THREE.Clock();
+
+function updateCamera(dt,boost){
+ if(state === 'menu'){
+  const a = elapsed*.5;
+  camTarget.set(
+   Math.sin(a)*6.5,
+   2.1,
+   Math.cos(a)*6.5
+  );
+  lookTarget.set(0,.9,0);
+ }else{
+  camTarget.set(
+   px*.65,
+   3.4+shake*.1,
+   9.4+(boost?1.4:0)
+  );
+
+  lookTarget.set(px*.4,1.1,-18);
+ }
+
+ camera.position.lerp(
+  camTarget,
+  Math.min(1,dt*(state==='menu'?2:5))
+ );
+
+ look.lerp(lookTarget,Math.min(1,dt*6));
+ camera.lookAt(look);
+
+ const targetFov =
+  62+speed*.3+(boost?8:0);
+
+ camera.fov +=
+  (targetFov-camera.fov)*Math.min(1,dt*4);
+
+ camera.updateProjectionMatrix();
+}
+
+/* ---------------- افکت جرقه ---------------- */
+
+function updateSparks(dt){
+ for(const s of sparks){
+  if(!s.visible) continue;
+
+  const v = s.userData.v;
+
+  s.position.addScaledVector(v,dt);
+  v.y -= 22*dt;
+
+  s.userData.life -= dt;
+
+  if(s.userData.life <= 0 || s.position.y < 0){
+   s.visible = false;
+  }
+ }
+}
+
+/* ---------------- حلقه بازی ---------------- */
+
+function frame(){
+ rafId = 0;
+
+ const dt = Math.min(clock.getDelta(),.035);
+ elapsed += dt;
+
+ const L = keys.ArrowLeft || keys.KeyA;
+ const R = keys.ArrowRight || keys.KeyD;
+ const B = keys.ArrowDown || keys.KeyS;
+
+ const boost =
+  state === 'play' &&
+  (keys.Space || keys.ShiftLeft) &&
+  nitro > 0 && !B;
+
+ /* فقط منو و بازی فعال، محیط متحرک دارند */
+
+ if(state === 'menu' || state === 'play'){
+
+  if(state === 'play'){
+
+   const targetSpeed =
+    B ? 26 :
+    Math.min(40+dist*.004,70)+(boost?28:0);
+
+   speed +=
+    (targetSpeed-speed)*Math.min(1,dt*(boost?1.8:.8));
+
+   vx += (
+    ((R?1:0)-(L?1:0))*11-vx
+   )*Math.min(1,dt*9);
+
+   px = Math.max(
+    -4.9,
+    Math.min(4.9,px+vx*dt)
+   );
+
+   nitro = boost
+    ? Math.max(0,nitro-30*dt)
+    : Math.min(100,nitro+9*dt);
+
+   dist += speed*dt;
+   score += speed*dt*.4;
+
+   spawnT -= dt;
+
+   if(spawnT <= 0){
+    spawn();
+
+    spawnT =
+     Math.max(.5,.95-dist/6500)+Math.random()*.35;
+   }
+  }
+
+  /* حرکت محیط */
+
+  for(const object of movers){
+   object.position.z += speed*dt;
+
+   if(object.position.z > 25){
+    object.position.z -= LEN;
+   }
+  }
+
+  /* حرکت و بررسی ترافیک */
+
+  if(state === 'play'){
+
+   for(let i=traffic.length-1;i>=0;i--){
+
+    const car = traffic[i];
+    const data = car.userData;
+
+    car.position.z += (speed-data.v)*dt;
+
+    data.wheels.forEach(w=>{
+     w.rotation.x -= data.v*dt/.4;
+    });
+
+    // تشخیص تصادف
+    if(
+     Math.abs(car.position.z)<4.3 &&
+     Math.abs(car.position.x-px)<1.9
+    ){
+     crash();
+     break;
+    }
+
+    // امتیاز عبور موفق
+    if(!data.passed && car.position.z>4.5){
+     data.passed = true;
+
+     if(Math.abs(car.position.x-px)<2.9){
+      score += 25;
+      toast('جاخالی عالی ✦ ۲۵ امتیاز');
+     }
+    }
+
+    if(car.position.z>30 || car.position.z<-330){
+     scene.remove(car);
+     traffic.splice(i,1);
+    }
+   }
+  }
+ }
+
+ /* انیمیشن تصادف: بدون حرکت دنیا و ترافیک */
+
+ else if(state === 'crash'){
+
+  crashT += dt;
+
+  speed = Math.max(0,speed-45*dt);
+
+  player.rotation.y += 4.5*dt;
+  player.rotation.z += 2.2*dt;
+
+  updateSparks(dt);
+
+  if(crashT >= 1.15){
+   gameOver();
+  }
+ }
+
+ /* موقعیت خودرو */
+
+ if(state === 'play' || state === 'menu'){
+  player.position.set(
+   px,
+   Math.sin(elapsed*18)*.01*speed/40,
+   0
+  );
+
+  player.rotation.y = -vx*.025;
+  player.rotation.z = vx*.004;
+
+  player.userData.wheels.forEach(w=>{
+   w.rotation.x -= speed*dt/.4;
+  });
+ }
+
+ /* دوربین */
+
+ shake = Math.max(0,shake-dt*1.5)+(boost?.015:0);
+
+ updateCamera(dt,boost);
+
+ /* صدا */
+
+ if(osc && ac && ac.state==='running'){
+  osc.frequency.setTargetAtTime(
+   50+speed*2.2,
+   ac.currentTime,
+   .05
+  );
+ }
+
+ updateHUD();
+
+ renderer.render(scene,camera);
+
+ // در صفحه پایان، پردازش مداوم متوقف می‌شود
+ if(state !== 'over'){
+  rafId = requestAnimationFrame(frame);
+ }
+}
+
+function requestFrame(){
+ if(!rafId){
+  clock.getDelta();
+  rafId = requestAnimationFrame(frame);
+ }
+}
+
+/* ---------------- مدیریت پس‌زمینه ---------------- */
+
+document.addEventListener('visibilitychange',()=>{
+ clearKeys();
+
+ if(document.hidden){
+  if(state === 'play'){
+   state = 'paused';
+   speed = 0;
+  }
+ }else{
+  if(state === 'paused'){
+   state = 'play';
+   clock.getDelta();
+  }
+
+  if(!rafId) requestFrame();
+ }
+});
+
+/* ---------------- آغاز ---------------- */
+
+updateHUD();
+requestFrame();
+
+</script>
+</body>
+</html>
