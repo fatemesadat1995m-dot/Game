@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050817">
+<title>NEON RIFT | شکاف نئون</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<header id="hud" class="hidden">
+  <div class="stat">امتیاز <b id="score">۰</b></div>
+  <div class="stat">انرژی <b id="energy">۱۰۰</b></div>
+  <div class="stat">موج <b id="wave">۱</b></div>
+</header>
+
+<main id="home" class="screen">
+  <div class="panel">
+    <div class="logo">NEON <span>RIFT</span></div>
+    <div class="subtitle">شکاف نئون</div>
+    <p>از شکاف عبور کن، انرژی جمع کن و رکورد کهکشان را بشکن!</p>
+    <div id="playerName">در حال بررسی حساب...</div>
+    <button id="playBtn">شروع مأموریت</button>
+    <button class="secondary" id="rankBtn">جدول قهرمانان</button>
+    <button class="secondary" id="helpBtn">راهنمای بازی</button>
+  </div>
+</main>
+
+<section id="leaderboard" class="screen hidden">
+  <div class="panel">
+    <h2>🏆 قهرمانان کهکشان</h2>
+    <div id="myRank">در حال دریافت رتبه...</div>
+    <div id="rankList"></div>
+    <button class="secondary" id="backRank">بازگشت</button>
+  </div>
+</section>
+
+<section id="gameOver" class="screen hidden">
+  <div class="panel">
+    <h2>پایان مأموریت</h2>
+    <p>امتیاز تو</p>
+    <div class="finalScore" id="finalScore">۰</div>
+    <p id="saveStatus">در حال ثبت نتیجه...</p>
+    <button id="retryBtn">تلاش دوباره</button>
+    <button class="secondary" id="homeBtn">صفحه اصلی</button>
+  </div>
+</section>
+
+<div id="touchControls" class="hidden">
+  <button id="leftBtn">◀</button>
+  <button id="rightBtn">▶</button>
+</div>
+
+<div id="toast"></div>
+
+<script src="eitaa.js"></script>
+<script src="leaderboard.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
