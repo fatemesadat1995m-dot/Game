@@ -1,125 +1,98 @@
 
-/* =====================================
-   NEON RIFT - Eitaa Integration
-   ===================================== */
-
 const EitaaGame = (() => {
-    const webApp = window.Eitaa?.WebApp || null;
+ const sdk = window.Eitaa?.WebApp || null;
+ const API = "https://YOUR-WORKER.workers.dev";
 
-    let currentPage = "home";
-    const pageHistory = [];
+ let page = "home";
+ let history = [];
+ let auth = null;
 
-    function init() {
-        if (!webApp) {
-            console.log("Browser mode");
-            return;
-        }
+ function init(){
+   if(!sdk) {
+     document.getElementById("playerName").textContent =
+       "حالت مرورگر آزمایشی";
+     return;
+   }
 
-        webApp.ready();
+   sdk.ready();
+   sdk.expand();
 
-        if (webApp.expand) {
-            webApp.expand();
-        }
+   sdk.BackButton.onClick(back);
+   updateBack();
+ }
 
-        webApp.BackButton.onClick(goBack);
-        updateBackButton();
+ function navigate(next){
+   if(next===page)return;
+   history.push(page);
+   page=next;
+   updateBack();
+ }
 
-        console.log("NEON RIFT connected to Eitaa");
-    }
+ function back(){
+   page=history.pop() || "home";
+   updateBack();
+   window.dispatchEvent(
+     new CustomEvent("neon:back",{detail:{page}})
+   );
+ }
 
-    function updateBackButton() {
-        if (!webApp) return;
+ function updateBack(){
+   if(!sdk)return;
+   if(page==="home")sdk.BackButton.hide();
+   else sdk.BackButton.show();
+ }
 
-        if (currentPage === "home") {
-            webApp.BackButton.hide();
-        } else {
-            webApp.BackButton.show();
-        }
-    }
+ async function login(){
+   if(!sdk?.initData) {
+     return {
+       guest:true,
+       user:{id:"guest",first_name:"بازیکن مهمان"}
+     };
+   }
 
-    function navigate(page) {
-        if (page === currentPage) return;
+   const response=await fetch(API+"/api/auth",{
+     method:"POST",
+     headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({initData:sdk.initData})
+   });
 
-        pageHistory.push(currentPage);
-        currentPage = page;
+   if(!response.ok)throw new Error("ورود تأیید نشد");
 
-        updateBackButton();
+   auth=await response.json();
+   return auth;
+ }
 
-        window.dispatchEvent(
-            new CustomEvent("neon:pagechange", {
-                detail: { page }
-            })
-        );
-    }
+ function getToken(){
+   return auth?.token || "";
+ }
 
-    function goBack() {
-        if (pageHistory.length === 0) {
-            currentPage = "home";
-        } else {
-            currentPage = pageHistory.pop();
-        }
+ function isEitaa(){
+   return !!sdk;
+ }
 
-        updateBackButton();
+ function alertUser(text){
+   if(sdk)sdk.showAlert(text);
+   else alert(text);
+ }
 
-        window.dispatchEvent(
-            new CustomEvent("neon:pagechange", {
-                detail: { page: currentPage }
-            })
-        );
-    }
+ init();
 
-    // ارسال Init Data برای اعتبارسنجی سرور
-    async function authenticate(apiUrl) {
-        if (!webApp || !webApp.initData) {
-            throw new Error("Eitaa Init Data unavailable");
-        }
-
-        const response = await fetch(
-            apiUrl + "/api/auth",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    initData: webApp.initData
-                })
-            }
-        );
-
-        if (!response.ok) {
-            throw new Error("Authentication failed");
-        }
-
-        return await response.json();
-    }
-
-    function getInitData() {
-        return webApp?.initData || "";
-    }
-
-    function isEitaa() {
-        return !!webApp;
-    }
-
-    function notify(message) {
-        if (webApp?.showAlert) {
-            webApp.showAlert(message);
-        } else {
-            alert(message);
-        }
-    }
-
-    init();
-
-    return {
-        navigate,
-        goBack,
-        authenticate,
-        getInitData,
-        isEitaa,
-        notify
-    };
+ return {
+   login,navigate,back,isEitaa,getToken,alertUser,
+   get api(){return API}
+ };
 })();
 
-window.EitaaGame = EitaaGame;
+window.EitaaGame=EitaaGame;
+
+window.addEventListener("DOMContentLoaded",async()=>{
+ try{
+   const result=await EitaaGame.login();
+   const user=result.user;
+   document.getElementById("playerName").textContent=
+     "خوش آمدی "+(user.first_name || "بازیکن");
+ }catch(error){
+   document.getElementById("playerName").textContent=
+     "ورود به حساب ایتا ناموفق بود";
+ }
+});
