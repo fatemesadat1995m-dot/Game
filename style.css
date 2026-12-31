@@ -1,0 +1,82 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap');
+
+*{box-sizing:border-box}
+html,body{
+ margin:0;width:100%;height:100%;overflow:hidden;
+ background:#050817;color:#fff;
+ font-family:Vazirmatn,Tahoma,sans-serif;
+ touch-action:none
+}
+#game{position:fixed;inset:0;width:100%;height:100%}
+.hidden{display:none!important}
+
+.screen{
+ position:fixed;inset:0;z-index:3;
+ display:flex;align-items:center;justify-content:center;
+ padding:18px;background:#030817b8;
+ backdrop-filter:blur(8px)
+}
+.panel{
+ width:min(440px,100%);max-height:90%;
+ overflow:auto;text-align:center;padding:27px 22px;
+ border:1px solid #51eaff77;border-radius:26px;
+ background:linear-gradient(145deg,#10264df5,#100d36f5);
+ box-shadow:0 0 45px #2c8cff35
+}
+.logo{
+ font-size:clamp(39px,11vw,61px);
+ font-weight:900;letter-spacing:2px;
+ color:#e7fcff;text-shadow:0 0 24px #51eaff
+}
+.logo span{color:#ff50d7;text-shadow:0 0 20px #ff50d7}
+.subtitle{color:#72e8ff;letter-spacing:5px;margin:5px}
+p{font-size:13px;color:#b9c9e6;line-height:2}
+button{
+ width:100%;padding:13px;margin:6px 0;
+ border:0;border-radius:13px;
+ background:linear-gradient(100deg,#54f5ff,#458dff);
+ color:#061329;font:800 15px Vazirmatn;
+ cursor:pointer
+}
+button.secondary{
+ color:#fff;background:#22285a;
+ border:1px solid #6e8dff66
+}
+button:active{transform:scale(.97)}
+#playerName{color:#9edfff;margin:12px}
+#hud{
+ position:fixed;z-index:2;top:12px;left:10px;right:10px;
+ display:flex;justify-content:space-between;gap:8px;
+ pointer-events:none
+}
+.stat{
+ background:#091a39d9;border:1px solid #52dfff66;
+ border-radius:12px;padding:8px 13px;font-size:12px
+}
+.stat b{display:block;color:#62efff;font-size:17px}
+#touchControls{
+ position:fixed;z-index:2;bottom:20px;left:15px;right:15px;
+ display:flex;justify-content:space-between;pointer-events:none
+}
+#touchControls button{
+ pointer-events:auto;width:72px;height:65px;
+ border-radius:20px;background:#315a9dbb;
+ border:1px solid #76eaff;color:white;font-size:24px
+}
+.finalScore{font-size:48px;color:#5af3ff;font-weight:900}
+#rankList{max-height:48vh;overflow:auto;text-align:right}
+.rankRow{
+ display:flex;justify-content:space-between;align-items:center;
+ padding:11px;margin:6px 0;border-radius:11px;
+ background:#1b2c50;border:1px solid #ffffff12;font-size:13px
+}
+.rankRow.me{border-color:#5bf4ff;background:#173c58}
+#myRank{color:#68edff;margin:12px}
+#toast{
+ position:fixed;z-index:9;top:15%;left:50%;
+ transform:translateX(-50%);background:#142c53;
+ padding:10px 20px;border:1px solid #5af3ff;
+ border-radius:25px;opacity:0;transition:.2s
+}
+#toast.show{opacity:1}
